@@ -8,14 +8,25 @@ namespace DeathWish.Client
     internal sealed class ServerAnimationTimeline
     {
         private const int MAX_FRAMES = 32;
-        private const double RENDER_DELAY_SECONDS = 0.1;
+        // 1.5 snapshot intervals (10 Hz): 0.1 s left no margin, so any late arrival froze the view.
+        private const double RENDER_DELAY_SECONDS = 0.15;
         private const double MAX_FRAME_GAP_SECONDS = 1;
         private const double MICROSECONDS_PER_SECOND = 1_000_000;
+        // Clock recovery: the offset keeps the best (earliest) arrival seen, which hides normal jitter.
+        // If every arrival over the last window is later than that by more than the threshold, the
+        // server clock or the path delay has shifted (e.g. dropped server ticks), so re-anchor.
+        private const double CLOCK_RECOVERY_WINDOW_SECONDS = 1.0;
+        private const double CLOCK_RECOVERY_MIN_COVERAGE_SECONDS = 0.9;
+        private const double CLOCK_RECOVERY_THRESHOLD_SECONDS = 0.05;
 
         private readonly List<AnimationFrame> _frames = new List<AnimationFrame>();
         private double _clockOffsetSeconds;
         private double _lastReceivedAtSeconds;
         private double _lastRenderTimeSeconds = double.NegativeInfinity;
+        private readonly Queue<OffsetSample> _recentOffsets = new Queue<OffsetSample>();
+
+        internal int ClockResyncCount { get; private set; }
+        internal double LastClockResyncSeconds { get; private set; }
 
         internal void Add(GaitWorldSnapshot snapshot, double receivedAtSeconds)
         {
@@ -38,6 +49,7 @@ namespace DeathWish.Client
             double clockOffsetSeconds = serverTimeSeconds - receivedAtSeconds;
             _clockOffsetSeconds = _frames.Count == 0
                 ? clockOffsetSeconds : Math.Max(_clockOffsetSeconds, clockOffsetSeconds);
+            ObserveOffset(clockOffsetSeconds, receivedAtSeconds);
             _frames.Add(new AnimationFrame(snapshot, serverTimeSeconds));
             _lastReceivedAtSeconds = receivedAtSeconds;
             if (_frames.Count > MAX_FRAMES)
@@ -72,6 +84,35 @@ namespace DeathWish.Client
             return true;
         }
 
+        private void ObserveOffset(double clockOffsetSeconds, double receivedAtSeconds)
+        {
+            _recentOffsets.Enqueue(new OffsetSample(receivedAtSeconds, clockOffsetSeconds));
+            while (_recentOffsets.Peek().ReceivedAtSeconds < receivedAtSeconds - CLOCK_RECOVERY_WINDOW_SECONDS)
+            {
+                _recentOffsets.Dequeue();
+            }
+
+            // Wait until the window holds about a full second of arrivals, so one late packet never triggers it.
+            if (receivedAtSeconds - _recentOffsets.Peek().ReceivedAtSeconds < CLOCK_RECOVERY_MIN_COVERAGE_SECONDS)
+            {
+                return;
+            }
+
+            double recentBest = double.NegativeInfinity;
+            foreach (OffsetSample offset in _recentOffsets)
+            {
+                recentBest = Math.Max(recentBest, offset.OffsetSeconds);
+            }
+
+            if (_clockOffsetSeconds - recentBest > CLOCK_RECOVERY_THRESHOLD_SECONDS)
+            {
+                // Render time stays monotonic in TrySample, so lowering the offset causes at most a short hold.
+                _clockOffsetSeconds = recentBest;
+                ClockResyncCount++;
+                LastClockResyncSeconds = receivedAtSeconds;
+            }
+        }
+
         internal double GetShotStartSeconds(long serverTimeMicroseconds)
         {
             // Nominal start on the delayed pose clock. Actual playback uses unscaled local time.
@@ -81,7 +122,20 @@ namespace DeathWish.Client
         internal void Clear()
         {
             _frames.Clear();
+            _recentOffsets.Clear();
             _lastRenderTimeSeconds = double.NegativeInfinity;
+        }
+
+        private readonly struct OffsetSample
+        {
+            internal double ReceivedAtSeconds { get; }
+            internal double OffsetSeconds { get; }
+
+            internal OffsetSample(double receivedAtSeconds, double offsetSeconds)
+            {
+                ReceivedAtSeconds = receivedAtSeconds;
+                OffsetSeconds = offsetSeconds;
+            }
         }
     }
 
