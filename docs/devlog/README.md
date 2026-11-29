@@ -9,4 +9,4 @@
 | [2026-11-26](2026-11-26.md) | Server-authoritative walking and Unity pose verification |
 
 | [2026-11-27](2026-11-27.md) | ShooterPack eight-direction locomotion |
-| [2026-11-29](2026-11-29.md) | Load user-generated map resources |
+| [2026-11-29](2026-11-29.md) | Load user-generated map resources, moving-aim replay tool and rendered-time shot capture |
