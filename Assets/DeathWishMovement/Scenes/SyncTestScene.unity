@@ -2877,6 +2877,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2091}
   - {fileID: 2031}
   - {fileID: 2041}
   - {fileID: 2051}
@@ -2889,6 +2890,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1001 &2090
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2021}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 72a98ca455e347d59785f0929da8d83b, type: 3}
+--- !u!224 &2091 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 101, guid: 72a98ca455e347d59785f0929da8d83b, type: 3}
+  m_PrefabInstance: {fileID: 2090}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2030
 GameObject:
   m_ObjectHideFlags: 0
@@ -3286,11 +3305,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 22}
-  m_SizeDelta: {x: -24, y: 56}
-  m_Pivot: {x: 0.5, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0.64, y: 1}
+  m_AnchoredPosition: {x: 24, y: -20}
+  m_SizeDelta: {x: -36, y: 64}
+  m_Pivot: {x: 0, y: 1}
 --- !u!222 &2082
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3321,12 +3340,12 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 19
+    m_FontSize: 15
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 40
-    m_Alignment: 4
+    m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 0
     m_HorizontalOverflow: 0
