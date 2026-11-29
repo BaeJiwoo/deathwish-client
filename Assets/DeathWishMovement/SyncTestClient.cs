@@ -24,6 +24,8 @@ namespace DeathWish.Client
         private const float MIN_PITCH_DEGREES = -65f;
         private const float MAX_PITCH_DEGREES = 75f;
         private const float CAMERA_CLEARANCE_METERS = 0.2f;
+        private const float ZOOM_FOV_FACTOR = 0.6f;
+        private const float ZOOM_TRANSITION_DEGREES_PER_SECOND = 180f;
         private static readonly Vector3 TrailOriginLocalMeters = new Vector3(0.25f, 1.24f, 0.36f);
         private const string SHOULDER_PREF = "DeathWish.Camera.LeftShoulder";
         private const float FLOOR_SIZE_METERS = 100f;
@@ -67,6 +69,7 @@ namespace DeathWish.Client
         private readonly List<long> _departedPlayers = new List<long>();
         private Transform _viewCamera;
         private Camera _sceneCamera;
+        private float _defaultFieldOfViewDegrees;
         private bool _isLeftShoulder;
         private GameObject _flatMap;
         private GameObject _physicsLab;
@@ -106,6 +109,7 @@ namespace DeathWish.Client
         private readonly Dictionary<long, double> _shotStarts = new Dictionary<long, double>();
         private readonly HashSet<long> _deferredShooters = new HashSet<long>();
         private RaycastFeedback _feedback;
+        private CrosshairHitFeedback _hitFeedback;
         private bool _hasFocus;
         private bool _isConfigured;
         private int _generation;
@@ -132,6 +136,18 @@ namespace DeathWish.Client
                 _positionGizmoMaterial = new Material(feedbackShader);
             }
             _sceneCamera = Camera.main;
+            if (_sceneCamera != null)
+            {
+                _defaultFieldOfViewDegrees = _sceneCamera.fieldOfView;
+            }
+            if (_aimHud != null)
+            {
+                if (_sceneCamera != null && FindAnyObjectByType<AudioListener>() == null)
+                {
+                    _sceneCamera.gameObject.AddComponent<AudioListener>();
+                }
+                _hitFeedback = new CrosshairHitFeedback(_aimHud.transform);
+            }
             Shader shader = Resources.Load<Shader>("SyncTestWorld");
             var characterMatte = Resources.Load<Material>("CharacterMatte");
             Mesh floorMesh = Resources.GetBuiltinResource<Mesh>("Plane.fbx");
@@ -270,14 +286,7 @@ namespace DeathWish.Client
             ReadSnapshot(Time.unscaledTimeAsDouble);
             while (_client.TryReadRaycastResult(out string result))
             {
-                _statusText.text = _status = result;
-                _latestRayResult = result;
-                if (_sentShots.Count > 0)
-                {
-                    ClientShot shot = _sentShots.Dequeue();
-                    _feedback?.Show(shot, result, Time.unscaledTime);
-                }
-                Debug.Log(result);
+                ApplyShotResult(result);
             }
             RefreshTelemetry();
 
@@ -288,6 +297,23 @@ namespace DeathWish.Client
                 float forward = canControl ? Axis(KeyCode.W, KeyCode.S) : 0;
                 _nextInputSeconds = Time.unscaledTime + INPUT_INTERVAL_SECONDS;
                 _ = SendInputAsync(strafe, forward);
+            }
+        }
+
+        private void ApplyShotResult(string result)
+        {
+            _statusText.text = _status = result;
+            _latestRayResult = result;
+            Debug.Log(result);
+            if (_sentShots.Count == 0)
+            {
+                return;
+            }
+            ClientShot shot = _sentShots.Dequeue();
+            if (RaycastFeedback.TryResolve(shot, result, out Vector3 origin, out Vector3 end, out ShotTarget target))
+            {
+                _feedback?.Show(shot, origin, end, target, Time.unscaledTime);
+                _hitFeedback?.Show(target, Time.unscaledTime);
             }
         }
 
@@ -552,6 +578,15 @@ namespace DeathWish.Client
         private void LateUpdate()
         {
             _feedback?.Update(Time.unscaledTime);
+            _hitFeedback?.Update(Time.unscaledTime);
+            if (_sceneCamera != null)
+            {
+                bool isZooming = _playerId != 0 && _hasFocus && Cursor.lockState == CursorLockMode.Locked &&
+                    Input.GetMouseButton(1);
+                float targetFovDegrees = _defaultFieldOfViewDegrees * (isZooming ? ZOOM_FOV_FACTOR : 1f);
+                _sceneCamera.fieldOfView = Mathf.MoveTowards(_sceneCamera.fieldOfView, targetFovDegrees,
+                    ZOOM_TRANSITION_DEGREES_PER_SECOND * Time.unscaledDeltaTime);
+            }
             RenderWorld(Time.unscaledTimeAsDouble);
             if (_playerId == 0 || !_hasFocus || Cursor.lockState != CursorLockMode.Locked ||
                 Time.frameCount == _captureFrame)
@@ -953,11 +988,16 @@ namespace DeathWish.Client
         private void OnDisable()
         {
             Disconnect();
+            if (_sceneCamera != null)
+            {
+                _sceneCamera.fieldOfView = _defaultFieldOfViewDegrees;
+            }
         }
 
         private void OnDestroy()
         {
             _feedback?.Dispose();
+            _hitFeedback?.Dispose();
             foreach (Mesh mesh in _labMeshes)
             {
                 Destroy(mesh);
@@ -1000,6 +1040,7 @@ namespace DeathWish.Client
             _pendingVisualShots.Clear();
             _shotStarts.Clear();
             _feedback?.Clear();
+            _hitFeedback?.Clear();
             foreach (Transform marker in _markers.Values)
             {
                 RemoveMarker(marker);
