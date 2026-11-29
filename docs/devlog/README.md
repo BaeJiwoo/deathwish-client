@@ -7,3 +7,6 @@
 | [2026-11-22](2026-11-22.md) | 점프·레이캐스트 연동, 실행 및 2인 테스트 가이드 정리 |
 | [2026-11-24](2026-11-24.md) | Ignore local artifacts and untrack recordings |
 | [2026-11-26](2026-11-26.md) | Server-authoritative walking and Unity pose verification |
+
+| [2026-11-27](2026-11-27.md) | ShooterPack eight-direction locomotion |
+| [2026-11-29](2026-11-29.md) | Load user-generated map resources |

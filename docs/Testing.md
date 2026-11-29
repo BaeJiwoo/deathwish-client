@@ -105,3 +105,11 @@ Unity는 입장 모드 4로 위치·보행 상태와 카메라 조준 방향을 
 같은 방에서 한 명이 서 있는 채로 좌클릭한 다음 옆으로 걸으며 두 번 더 클릭합니다. 발사자 화면에서 클릭할 때마다 상체와 AR이 반동 후 조준 자세로 돌아오고, 관찰자 화면에서도 같은 캐릭터가 발사하는지 확인합니다. 빗맞혀도 사격 동작은 보입니다. 관찰자가 나중에 입장하면 그 뒤에 발생한 발사부터 표시됩니다.
 
 Inspector의 **Show Position Gizmos**는 기본으로 켜져 있습니다. 자홍색 원은 최신 수신 서버 틱 위치, 청록색 마름모는 현재 렌더링한 보간 위치를 표시합니다. 두 위치가 다르면 연결선이 나타납니다.
+
+
+## ShooterPack directional lower body
+
+- Restart Play mode after asset import. Hold camera aim fixed and test W/S/A/D plus all four diagonals. Bob uses the actual forward/backward/left/right/diagonal ShooterPack clips, not reversed forward playback.
+- Rotate the camera during travel and cross the +/-180 degree heading boundary. Neighboring directional clips blend continuously, with their normalized phase supplied by the server.
+- Stop/start and shoot while moving; upper-body aiming, rifle grip and recoil should remain intact. Observe the same player from a second client.
+- The simple box fallback still uses procedural forward/reverse gait. Final visual bone poses are not server per-bone hitboxes.
