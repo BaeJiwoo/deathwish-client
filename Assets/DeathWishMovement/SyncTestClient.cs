@@ -88,6 +88,7 @@ namespace DeathWish.Client
         private string _status = "PhysicsLab preview | Disconnected";
         private string _latestRayResult = string.Empty;
         private long _playerId;
+        private readonly Dictionary<long, GaitPlayer> _combatPlayers = new Dictionary<long, GaitPlayer>();
         private long _lastTick;
         private uint _sequence;
         private float _yawDegrees;
@@ -113,6 +114,19 @@ namespace DeathWish.Client
         private bool _hasFocus;
         private bool _isConfigured;
         private int _generation;
+
+        public byte LocalHealth { get; private set; } = GaitPlayer.MAX_HEALTH;
+        public event Action<byte> LocalHealthChanged;
+
+        private void SetLocalHealth(byte health)
+        {
+            if (LocalHealth == health)
+            {
+                return;
+            }
+            LocalHealth = health;
+            LocalHealthChanged?.Invoke(health);
+        }
 
         private void Awake()
         {
@@ -207,9 +221,7 @@ namespace DeathWish.Client
                 {
                     timeout.CancelAfter(TimeSpan.FromSeconds(TIMEOUT_SECONDS));
                     await client.ConnectAsync(host, port, timeout.Token);
-                    JoinRoomResponse response = useServerAnimation
-                        ? await client.JoinShootingRoomAsync(room, timeout.Token)
-                        : await client.JoinRoomAsync(room, timeout.Token);
+                    JoinRoomResponse response = await client.JoinCombatRoomAsync(room, timeout.Token);
                     if (response.Result != RoomJoinResult.Success)
                     {
                         throw new InvalidOperationException("Join failed: " + response.Result);
@@ -271,7 +283,8 @@ namespace DeathWish.Client
             {
                 ReleaseInput();
             }
-            bool canControl = _hasFocus && Cursor.lockState == CursorLockMode.Locked;
+            ReadSnapshot(Time.unscaledTimeAsDouble);
+            bool canControl = LocalHealth > 0 && _hasFocus && Cursor.lockState == CursorLockMode.Locked;
             if (canControl)
             {
                 if (Input.GetKeyDown(KeyCode.Q))
@@ -283,7 +296,6 @@ namespace DeathWish.Client
                     MIN_PITCH_DEGREES, MAX_PITCH_DEGREES);
             }
 
-            ReadSnapshot(Time.unscaledTimeAsDouble);
             while (_client.TryReadRaycastResult(out string result))
             {
                 ApplyShotResult(result);
@@ -291,7 +303,7 @@ namespace DeathWish.Client
             RefreshTelemetry();
 
             // A synchronous send failure can disconnect. Do not read connection state afterward.
-            if (!_isSending && (Time.unscaledTime >= _nextInputSeconds || _actions.Count > 0))
+            if (LocalHealth > 0 && !_isSending && (Time.unscaledTime >= _nextInputSeconds || _actions.Count > 0))
             {
                 float strafe = canControl ? Axis(KeyCode.D, KeyCode.A) : 0;
                 float forward = canControl ? Axis(KeyCode.W, KeyCode.S) : 0;
@@ -348,7 +360,7 @@ namespace DeathWish.Client
                     {
                         await client.SendMoveAsync(input, timeout.Token);
                     }
-                    if (hasAction && generation == _generation)
+                    if (hasAction && LocalHealth > 0 && generation == _generation)
                     {
                         if (shot.HasValue)
                         {
@@ -395,32 +407,43 @@ namespace DeathWish.Client
 
         private void ReadSnapshot(double nowSeconds)
         {
-            if (_usesServerAnimation)
+            GaitWorldSnapshot snapshot = _client.LatestGaitSnapshot;
+            if (snapshot != null && (!_hasSnapshot || snapshot.Positions.ServerTick > _lastTick))
             {
-                GaitWorldSnapshot gait = _client.LatestGaitSnapshot;
-                if (gait != null && IsNewSnapshot(gait.Positions))
-                {
-                    ApplyGaitSnapshot(gait, nowSeconds);
-                }
-                return;
+                ApplyGaitSnapshot(snapshot, nowSeconds);
             }
-
-            WorldSnapshot snapshot = _client.LatestSnapshot;
-            if (snapshot != null && IsNewSnapshot(snapshot))
-            {
-                ApplySnapshot(snapshot, nowSeconds);
-            }
-        }
-
-        private bool IsNewSnapshot(WorldSnapshot snapshot)
-        {
-            return !_hasSnapshot || snapshot.ServerTick > _lastTick;
         }
 
         private void ApplyGaitSnapshot(GaitWorldSnapshot snapshot, double nowSeconds)
         {
-            _animationTimeline.Add(snapshot, nowSeconds);
-            SetPositions(snapshot.Positions);
+            if (_usesServerAnimation)
+            {
+                _animationTimeline.Add(snapshot, nowSeconds);
+                SetPositions(snapshot.Positions);
+            }
+            else
+            {
+                ApplySnapshot(snapshot.Positions, nowSeconds);
+            }
+
+            foreach (GaitPlayer player in snapshot.Players)
+            {
+                bool respawned = _combatPlayers.TryGetValue(player.PlayerId, out GaitPlayer previous) && previous.Life != player.Life;
+                if (respawned)
+                {
+                    _blendStarts.Remove(player.PlayerId);
+                    _shotStarts.Remove(player.PlayerId);
+                }
+                _combatPlayers[player.PlayerId] = player;
+                if (player.PlayerId == _playerId)
+                {
+                    if (player.Health == 0 || respawned)
+                    {
+                        _actions.Clear();
+                    }
+                    SetLocalHealth(player.Health);
+                }
+            }
         }
 
         private void SetPositions(WorldSnapshot snapshot)
@@ -581,14 +604,14 @@ namespace DeathWish.Client
             _hitFeedback?.Update(Time.unscaledTime);
             if (_sceneCamera != null)
             {
-                bool isZooming = _playerId != 0 && _hasFocus && Cursor.lockState == CursorLockMode.Locked &&
+                bool isZooming = _playerId != 0 && LocalHealth > 0 && _hasFocus && Cursor.lockState == CursorLockMode.Locked &&
                     Input.GetMouseButton(1);
                 float targetFovDegrees = _defaultFieldOfViewDegrees * (isZooming ? ZOOM_FOV_FACTOR : 1f);
                 _sceneCamera.fieldOfView = Mathf.MoveTowards(_sceneCamera.fieldOfView, targetFovDegrees,
                     ZOOM_TRANSITION_DEGREES_PER_SECOND * Time.unscaledDeltaTime);
             }
             RenderWorld(Time.unscaledTimeAsDouble);
-            if (_playerId == 0 || !_hasFocus || Cursor.lockState != CursorLockMode.Locked ||
+            if (_playerId == 0 || LocalHealth == 0 || !_hasFocus || Cursor.lockState != CursorLockMode.Locked ||
                 Time.frameCount == _captureFrame)
             {
                 return;
@@ -626,14 +649,13 @@ namespace DeathWish.Client
 
         private void ReadShotEvents(double nowSeconds, bool hasAnimation, AnimationRenderSample sample)
         {
-            if (!_usesServerAnimation)
-            {
-                return;
-            }
             while (_client != null && _pendingVisualShots.Count < MAX_PENDING_VISUAL_SHOTS &&
                 _client.TryReadShotFired(out ShotFired shot))
             {
-                QueueRemoteShot(shot, nowSeconds);
+                if (_usesServerAnimation)
+                {
+                    QueueRemoteShot(shot, nowSeconds);
+                }
             }
 
             _deferredShooters.Clear();
@@ -708,6 +730,7 @@ namespace DeathWish.Client
             }
             foreach (long playerId in _departedPlayers)
             {
+                _combatPlayers.Remove(playerId);
                 _markers.Remove(playerId);
                 _positionGizmos.Remove(playerId);
                 _blendStarts.Remove(playerId);
@@ -733,6 +756,17 @@ namespace DeathWish.Client
                     _markers.Add(player.Key, marker);
                 }
 
+                if (_combatPlayers.TryGetValue(player.Key, out GaitPlayer combat) && combat.Health == 0)
+                {
+                    marker.position = player.Value;
+                    marker.gameObject.SetActive(false);
+                    UpdatePositionGizmos(player.Key, marker, player.Value);
+                    continue;
+                }
+                if (!_usesServerAnimation && !marker.gameObject.activeSelf)
+                {
+                    marker.gameObject.SetActive(true);
+                }
                 if (isLocalPlayer)
                 {
                     marker.rotation = Quaternion.Euler(0f, _yawDegrees, 0f);
@@ -794,7 +828,10 @@ namespace DeathWish.Client
                 _serverCharacters.Add(id, character);
             }
 
-            marker.position = Vector3.Lerp(previous.Position, next.Position, sample.Fraction);
+            // Never interpolate a new life from its death position on the delayed render timeline.
+            bool sameLife = previous.Gait.Life == next.Gait.Life &&
+                (!_combatPlayers.TryGetValue(id, out GaitPlayer current) || current.Life == previous.Gait.Life);
+            marker.position = sameLife ? Vector3.Lerp(previous.Position, next.Position, sample.Fraction) : position;
             float aimYawDegrees = _yawDegrees;
             float aimPitchDegrees = _pitchDegrees;
             if (!isLocalPlayer)
@@ -926,7 +963,7 @@ namespace DeathWish.Client
                 _connectionPanel.SetActive(!canControl);
                 if (canControl && _aimResult != null)
                 {
-                    _aimResult.text = FormatPosition(position) + "\n" + _latestRayResult;
+                    _aimResult.text = LocalHealth == 0 ? "Eliminated | Waiting to respawn" : FormatPosition(position) + "\n" + _latestRayResult;
                 }
             }
             _inputText.text = string.Format(CultureInfo.InvariantCulture, "Input: {0}    Yaw: {1:F1} deg",
@@ -1035,6 +1072,8 @@ namespace DeathWish.Client
             _positions.Clear();
             _blendStarts.Clear();
             _animationTimeline.Clear();
+            _combatPlayers.Clear();
+            SetLocalHealth(GaitPlayer.MAX_HEALTH);
             _latestRayResult = string.Empty;
             _sentShots.Clear();
             _pendingVisualShots.Clear();

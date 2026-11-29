@@ -119,3 +119,9 @@ Inspector의 **Show Position Gizmos**는 기본으로 켜져 있습니다. 자�
 - Rotate the camera during travel and cross the +/-180 degree heading boundary. Neighboring directional clips blend continuously, with their normalized phase supplied by the server.
 - Stop/start and shoot while moving; upper-body aiming, rifle grip and recoil should remain intact. Observe the same player from a second client.
 - The simple box fallback still uses procedural forward/reverse gait. Final visual bone poses are not server per-bone hitboxes.
+
+## 전투 HUD 확인
+
+PhysicsLab에 접속해 **Capture input**을 누른다. 왼쪽 아래에 체력 100과 10칸 게이지, 중앙에 분할 고리와 기존 조준선, 오른쪽 위에 K·D·A가 나타난다. Esc로 입력을 해제하면 접속 패널로 돌아간다.
+
+`Assets/DeathWishMovement/HUD/CombatHUD.prefab`에서 패널·숫자·고리를 개별 편집할 수 있다. 게임 규칙을 연결할 때는 Unity 메인 스레드에서 해당 프리팹 인스턴스의 `CombatHud.SetHealth(current, maximum)`와 `SetKda(kills, deaths, assists)`를 호출한다. 예를 들어 `SetHealth(25, 100)`은 게이지의 ¼을 황색으로 표시한다. 현재 접속만으로는 초기값이 표시된다.
