@@ -12,6 +12,8 @@ PhysicsLab에서 경사로 양옆, 발판 바깥과 구멍 둘레, 바닥과 벽
 
 ## 사격 효과와 카메라 설정
 
+접속 후 **Capture input**을 누르고 마우스 우클릭을 유지하면 시야각이 부드럽게 좁아집니다. 우클릭을 놓거나 Esc로 입력을 해제하면 원래 시야각으로 돌아갑니다. 줌 상태에서도 좌클릭으로 화면 중앙을 사격할 수 있습니다.
+
 1. 벽을 조준해 좌클릭합니다. 캐릭터 앞에서 뻗는 탄 궤적 끝에 주황 링이 나타납니다. 상대 플레이어를 맞히면 붉은 링이 나타납니다. 하늘을 향해 빗맞히면 탄 궤적만 보입니다.
 2. Unity **Scene** 뷰의 **Gizmos**를 켭니다. 발사 후 4초 동안 카메라 레이와 시작점이 표시됩니다. 명중점에는 구가 추가되고 빗나간 레이는 청록색입니다. 컨트롤러의 **Show Raycast Gizmos**로 끌 수 있습니다.
 3. Esc로 설정 패널을 열고 **Side**, **Height**, **Back**을 변경합니다. 기본은 각각 0.9 m, 1.55 m, 3.3 m입니다. Q로 어깨를 전환하면 좌우 간격만 반전됩니다. 벽 옆에서 카메라가 당겨지고, 멀어지면 설정한 거리로 돌아오는지 확인합니다.
@@ -41,6 +43,9 @@ PhysicsLab에서 경사로 양옆, 발판 바깥과 구멍 둘레, 바닥과 벽
    | --- | --- |
    | 평지에서 Space | Y가 약 1.8m 상승했다가 착지함. 공중에서 한 번 더 눌러도 다시 뛰지 않음 |
    | 지형이나 상대 플레이어를 화면 중앙에 두고 좌클릭 | 상태창과 Unity Console에 서버가 판정한 충돌 대상, 월드 좌표, 거리(m)가 표시됨 |
+   | 상대의 가슴이나 다리를 조준해 좌클릭 | 로그 끝에 `[Body]`가 붙고, 조준선에 흰 X와 짧은 틱 소리가 한 번 나타남 |
+   | 상대의 머리를 조준해 좌클릭 | 로그 끝에 `[Head]`가 붙고, 조준선에 빨간 X와 더 높은 틱 소리가 한 번 나타남 |
+   | 벽에 가려진 상대를 조준해 좌클릭 | 벽에 주황 링이 표시되고 명중 X와 틱 소리는 발생하지 않음 |
    | 최대 거리 100m 안에 충돌 대상이 없는 방향으로 좌클릭 | `Raycast miss`가 표시됨 |
 
 5. MockClient 창에서 Esc로 명령 모드에 돌아가 `/quit`을 입력합니다. Unity의 Players가 1로 줄고 노란색 캡슐이 사라지는지 확인합니다. Unity에서는 Esc로 커서를 해제한 뒤 **Disconnect**를 누릅니다.
@@ -85,6 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\integrations\Unity\Install
 | --- | --- |
 | 연결 거부 또는 시간 초과 | 서버 콘솔의 주소·포트와 Unity 입력값. 다른 PC에서 접속한다면 서버가 수신 중인 LAN 주소 사용 |
 | 빈 화면 또는 접속 버튼 없음 | Project 창에서 [SyncTestScene](../Assets/DeathWishMovement/Scenes/SyncTestScene.unity)을 열고 Play |
+| 로그에 `[Head]`·`[Body]`가 찍히지만 조준선 X와 틱이 모두 빠짐 | Play 중에 클라이언트 스크립트를 갱신했다면 Play를 중지하고 **Assets → Refresh**를 누릅니다. 컴파일이 끝나면 Play → **Connect and join** → **Capture input** 순서로 다시 테스트합니다. |
 | 접속했지만 조작되지 않음 | `Connected`와 Player ID 확인 후 Game 뷰에서 **Capture input** 클릭. Player Settings의 **Active Input Handling**은 **Input Manager (Old)** 또는 **Both** |
 | 두 명이 접속했는데 Players가 1 | 서버 주소·포트·방 번호 일치 여부 확인. 방을 바꾸려면 Disconnect 후 다시 입장 |
 | 이동은 되지만 점프·좌클릭 시 연결 종료 | 서버와 클라이언트가 모두 점프·레이캐스트 패킷을 지원하는 버전인지 확인 후 연동 파일 갱신 |
