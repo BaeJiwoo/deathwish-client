@@ -23,7 +23,9 @@ namespace DeathWish.Client
             if (_client != null)
             {
                 _client.LocalHealthChanged += OnHealthChanged;
+                _client.LocalScoreChanged += OnScoreChanged;
                 OnHealthChanged(_client.LocalHealth);
+                OnScoreChanged(_client.LocalScore);
             }
         }
 
@@ -32,12 +34,18 @@ namespace DeathWish.Client
             if (_client != null)
             {
                 _client.LocalHealthChanged -= OnHealthChanged;
+                _client.LocalScoreChanged -= OnScoreChanged;
             }
         }
 
         private void OnHealthChanged(byte health)
         {
             SetHealth(health, GaitPlayer.MAX_HEALTH);
+        }
+
+        private void OnScoreChanged(CombatScore score)
+        {
+            SetKda(score.Kills, score.Deaths, score.Assists);
         }
 
         /// <summary>Update the local HUD on the Unity main thread, including while hidden.</summary>
