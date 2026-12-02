@@ -1,5 +1,16 @@
 # Unity 클라이언트 테스트
 
+## Atrium 9봇 개인전
+
+서버 저장소 루트에서 `.\start-ffa-practice.cmd`를 실행합니다. Windows 플레이어를 다른 위치에 빌드했다면 첫 번째 인자로 실행 파일 경로를 전달합니다. 예를 들어 `.\start-ffa-practice.cmd "C:\Builds\DeathWish\deathwish-client.exe"`를 실행하면 호스트가 준비된 뒤 게임 창이 열리고 Atrium에 자동 입장합니다.
+
+Unity 에디터로 테스트할 때는 봇 서버만 실행하고 [SyncTestScene](../Assets/DeathWishMovement/Scenes/SyncTestScene.unity)을 열어 **Play**를 누릅니다. Host `127.0.0.1`, Port `17781`, Room `2`를 입력하고 **Connect and join**을 누릅니다. 서버 단독 실행 명령과 Windows 빌드 준비 방법은 [서버 봇전 가이드](https://github.com/BaeJiwoo/deathwish-server/blob/main/docs/BotPractice.md)에 있습니다.
+
+1. 접속 패널에서 `Connected | Atrium`과 `Players: 10`(본인 1명과 봇 9명)을 확인합니다.
+2. **Capture input**을 누릅니다. WASD로 이동하고 마우스로 조준한 뒤 좌클릭으로 사격합니다. 오른쪽 위 K/D/A는 본인의 누적 점수입니다.
+3. 봇을 직접 처치하면 K가 1 올라갑니다. 봇에게 피해를 준 뒤 5초 안에 다른 참가자가 그 봇을 처치하면 A가 1 올라갑니다. 본인이 죽으면 D가 1 올라가고, 5초 뒤 부활해도 세 점수는 유지됩니다.
+4. **Esc**로 접속 패널을 열고 **Disconnect**를 누릅니다. 새로 입장하면 K/D/A가 0부터 시작합니다. Windows 호스트 창을 닫으면 봇전이 끝납니다.
+
 ## 실행 환경
 
 [빠른 실행](../README.md#빠른-실행)에 따라 서버와 클라이언트를 켭니다. 아래 예제는 한 PC에서 방 두 개를 열고 `127.0.0.1:17779`의 **2번 방(PhysicsLab)**에 접속하는 경우입니다. 서버 기본 포트는 `7777`입니다. 다른 포트로 기동했다면 Unity의 Port와 MockClient의 `-Port`를 서버의 `Listening on` 값에 맞춥니다.
@@ -138,7 +149,8 @@ Inspector의 **Show Position Gizmos**는 기본으로 켜져 있습니다. 자�
 
 PhysicsLab에 접속해 **Capture input**을 누른다. 왼쪽 아래에 체력 100과 10칸 게이지, 중앙에 분할 고리와 기존 조준선, 오른쪽 위에 K·D·A가 나타난다. Esc로 입력을 해제하면 접속 패널로 돌아간다.
 
-`Assets/DeathWishMovement/HUD/CombatHUD.prefab`에서 패널·숫자·고리를 개별 편집할 수 있다. 게임 규칙을 연결할 때는 Unity 메인 스레드에서 해당 프리팹 인스턴스의 `CombatHud.SetHealth(current, maximum)`와 `SetKda(kills, deaths, assists)`를 호출한다. 예를 들어 `SetHealth(25, 100)`은 게이지의 ¼을 황색으로 표시한다. 현재 접속만으로는 초기값이 표시된다.
+`Assets/DeathWishMovement/HUD/CombatHUD.prefab`에서 패널·숫자·고리를 개별 편집할 수 있다. `CombatHud`는 로컬 플레이어의 체력과 점수 변경을 구독한다. 체력이 25/100이면 게이지의 ¼이 황색으로 표시된다. K/D/A 갱신은 17781 포트의 2번 연습 방에 접속해 확인한다.
+
 ## 발사음, 발소리, 피격 방향
 
 1. 같은 방에 두 클라이언트로 접속하고 **Capture input**을 누릅니다. A가 B의 오른쪽에서 발사하면 A는 즉시 발사음을 듣고, B는 오른쪽에서 나는 총소리를 듣습니다. 빗나간 발사에도 소리는 들리며 피격 표시는 실제로 피해를 받은 경우에 뜹니다.
