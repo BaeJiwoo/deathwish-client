@@ -9,11 +9,13 @@ namespace DeathWish.Client
     {
         [SerializeField] private Image _healthFill;
         [SerializeField] private Text _healthValue;
+        [SerializeField] private Text _healthMaximum;
         [SerializeField] private Text _killsValue;
         [SerializeField] private Text _deathsValue;
         [SerializeField] private Text _assistsValue;
 
-        private static readonly Color32 LowHealthColor = new Color32(255, 193, 91, 255);
+        private static readonly Color32 LowHealthColor = new Color32(255, 174, 70, 255);
+        private static readonly Color32 HealthyColor = new Color32(245, 249, 255, 255);
 
         private SyncTestClient _client;
 
@@ -55,8 +57,12 @@ namespace DeathWish.Client
             current = Mathf.Clamp(current, 0, maximum);
             float fraction = maximum > 0 ? (float)current / maximum : 0f;
             _healthFill.fillAmount = fraction;
-            _healthFill.color = fraction <= 0.25f ? LowHealthColor : Color.white;
+            _healthFill.color = fraction <= 0.25f ? LowHealthColor : HealthyColor;
             _healthValue.text = current.ToString();
+            if (_healthMaximum != null)
+            {
+                _healthMaximum.text = $"/ {maximum} HP";
+            }
         }
 
         /// <summary>Display the three confirmed match totals on the Unity main thread.</summary>

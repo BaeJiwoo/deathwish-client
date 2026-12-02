@@ -232,6 +232,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1006}
   - component: {fileID: 1007}
+  - component: {fileID: 3600}
   m_Layer: 0
   m_Name: SyncTestController
   m_TagString: Untagged
@@ -266,6 +267,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ae419937bd34d429b5a125a5e72f810, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _useMatchMenu: 1
   _hostInput: {fileID: 1032}
   _portInput: {fileID: 1045}
   _roomInput: {fileID: 1058}
@@ -288,6 +290,19 @@ MonoBehaviour:
     _heightInput: {fileID: 3032}
     _distanceInput: {fileID: 3052}
   _showRaycastGizmos: 1
+--- !u!114 &3600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf59388bdc024c07ae68fa2b097d3f22, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _client: {fileID: 1007}
 --- !u!1 &1008
 GameObject:
   m_ObjectHideFlags: 0
@@ -305,7 +320,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1009
 RectTransform:
   m_ObjectHideFlags: 0

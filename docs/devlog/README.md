@@ -10,4 +10,4 @@
 
 | [2026-11-27](2026-11-27.md) | ShooterPack eight-direction locomotion |
 | [2026-11-29](2026-11-29.md) | Load user-generated map resources, moving-aim replay tool and rendered-time shot capture |
-| [2026-12-02](2026-12-02.md) | Atrium 개인전 봇 테스트와 서버 K/D/A 표시 |
+| [2026-12-02](2026-12-02.md) | Atrium 9봇전, 메인·Esc 메뉴, 히트스캔과 1·3인칭 전환 |

@@ -76,7 +76,7 @@ namespace DeathWish.Client.Editor
                 foreach (string path in Directory.GetFiles(DirectoryPath, "*.frames").OrderBy(p => p, StringComparer.Ordinal))
                 {
                     client.Disconnect();
-                    Invoke(client, "SelectMap", false);
+                    Invoke(client, "SelectMap", GameMaps.FLAT, 0u);
                     Field("_usesServerAnimation").SetValue(client, true);
                     Field("_playerId").SetValue(client, 1L);
                     var hud = (GameObject)Field("_aimHud").GetValue(client);
