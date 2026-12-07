@@ -4,7 +4,7 @@ This repository contains the Unity desktop client. The server owns player positi
 
 ## Unity assets and server integration
 
-- Keep the Canvas, buttons and controller references in `Assets/DeathWishMovement/Scenes/SyncTestScene.unity`. Preserve Unity asset GUIDs when moving or renaming assets.
+- Keep the Canvas, buttons and controller references in `Assets/DeathWish/Scenes/SyncTestScene.unity`. Preserve Unity asset GUIDs when moving or renaming assets.
 - The server installer supplies `SyncTestClient.cs`, the protocol and networking DLLs, PhysicsLab data and the world shader. When changing a shared file, update its source in the server repository and synchronize the client copy. Keep the scene's serialized references intact.
 - Keep Unity object and UI updates on the main thread. Document any new public thread or buffer ownership requirements in English.
 - Use `UPPER_SNAKE_CASE` for constants and include units in names for distances, angles and durations.

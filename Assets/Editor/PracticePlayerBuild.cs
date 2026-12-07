@@ -10,13 +10,18 @@ namespace DeathWish.Client.Editor
 {
     public static class PracticePlayerBuild
     {
-        private const string MENU_SCENE = "Assets/DeathWishMovement/Scenes/MainMenu.unity";
-        private const string MATCH_SCENE = "Assets/DeathWishMovement/Scenes/SyncTestScene.unity";
+        private const string MENU_SCENE = "Assets/DeathWish/Scenes/MainMenu.unity";
+        private const string MATCH_SCENE = "Assets/DeathWish/Scenes/SyncTestScene.unity";
         private const string PLAYER_NAME = "deathwish-client.exe";
         private const string OUTPUT_MARKER = ".deathwish-practice-build";
 
         [MenuItem("Tools/DeathWish/Build Windows Practice Client")]
-        public static void BuildWindows()
+        public static void BuildWindows() => BuildWindows(false);
+
+        [MenuItem("Tools/DeathWish/Build 3v3 Playtest Player")]
+        public static void BuildTeamPlaytest() => BuildWindows(true);
+
+        private static void BuildWindows(bool teamPlaytest)
         {
             string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
             if (scenes.Length < 2 || scenes[0] != MENU_SCENE || scenes[1] != MATCH_SCENE)
@@ -24,7 +29,7 @@ namespace DeathWish.Client.Editor
                 throw new BuildFailedException("Enable MainMenu first and SyncTestScene second in the build scene list.");
             }
 
-            string output = Path.GetFullPath(GetPlayerPath());
+            string output = Path.GetFullPath(GetPlayerPath(teamPlaytest));
             string target = Path.GetDirectoryName(output);
             if (string.IsNullOrEmpty(target) || Directory.GetParent(target) == null)
             {
@@ -42,6 +47,7 @@ namespace DeathWish.Client.Editor
                     scenes = scenes,
                     locationPathName = stagedPlayer,
                     target = BuildTarget.StandaloneWindows64,
+                    extraScriptingDefines = teamPlaytest ? new[] { "DEATHWISH_TEAM_PLAYTEST" } : Array.Empty<string>(),
                     options = BuildOptions.None
                 });
                 if (report.summary.result != BuildResult.Succeeded || !File.Exists(stagedPlayer))
@@ -58,7 +64,7 @@ namespace DeathWish.Client.Editor
             }
         }
 
-        private static string GetPlayerPath()
+        private static string GetPlayerPath(bool teamPlaytest)
         {
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-practicePlayerOutput");
@@ -73,7 +79,7 @@ namespace DeathWish.Client.Editor
             string project = Path.GetDirectoryName(Application.dataPath);
             string server = Path.GetFullPath(Path.Combine(project, "..", "deathwish-server"));
             string builds = Directory.Exists(server) ? Path.Combine(server, ".local") : Path.Combine(project, "Builds");
-            return Path.Combine(builds, "ffa-menu-client", PLAYER_NAME);
+            return Path.Combine(builds, teamPlaytest ? "team-3v3-client" : "ffa-menu-client", PLAYER_NAME);
         }
 
         private static void Publish(string staging, string target)

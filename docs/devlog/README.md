@@ -11,3 +11,7 @@
 | [2026-11-27](2026-11-27.md) | ShooterPack eight-direction locomotion |
 | [2026-11-29](2026-11-29.md) | Load user-generated map resources, moving-aim replay tool and rendered-time shot capture |
 | [2026-12-02](2026-12-02.md) | Atrium 9봇전, 메인·Esc 메뉴, 히트스캔과 1·3인칭 전환 |
+| [2026-12-03](2026-12-03.md) | 클라이언트 폴더 정리와 Unity 에셋 참조 검증 |
+
+| [2026-12-07](2026-12-07.md) | Server connection settings, client asset directory rename and character selection |
+| [2026-12-08](2026-12-08.md) | Q 입력과 스킬 HUD 연결 해제 |

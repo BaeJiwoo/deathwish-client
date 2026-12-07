@@ -1,18 +1,22 @@
 # Unity 클라이언트 테스트
 
+## 캐릭터 선택
+
+`MainMenu`에서 **매치 시작 → 캐릭터 선택 → 선택 확정 · 입장** 순서로 진행합니다. 캐릭터를 누르면 오른쪽 모델의 색이 바뀝니다. **뒤로** 또는 Esc는 선택을 취소합니다. 세 캐릭터의 장착 스킬은 비어 있습니다. Left Alt는 공통 이동 대시입니다. 두 클라이언트로 서로의 색을 비교하고, Jade의 HUD가 `/ 90 HP`를 표시하는지, 리스폰 뒤에도 색과 최대 체력이 같은지 확인합니다. 연습 플레이어도 같은 선택 화면을 거칩니다.
+
 ## 메인 메뉴 마우스 입력
 
 서버를 켜지 않고 `MainMenu` 씬에서 Play를 누릅니다. 게임 뷰에서 마우스를 **매치 시작** 위로 움직여 강조색이 바뀌는지 확인합니다. **옵션**을 클릭하고 서버 주소 입력란에 커서를 놓은 뒤 **뒤로**를 클릭합니다. 메인 화면으로 복귀하고 Unity Console에 `CanvasRenderer` 관련 예외가 없어야 합니다. 이 절차는 포인터가 어느 UI에 닿았는지 판별하는 `GraphicRaycaster`를 거칩니다.
 
 ## Atrium 9봇 개인전
 
-Windows에서는 두 저장소를 나란히 두고 서버 저장소 루트에서 `.\start-ffa-practice.cmd`를 실행합니다. 기본 플레이어가 없으면 런처가 `deathwish-client`에서 빌드합니다. 프로젝트를 에디터로 열어 두었거나 클라이언트를 수정했다면 **Tools → DeathWish → Build Windows Practice Client**로 새로 빌드합니다. 다른 위치의 빌드는 `.\start-ffa-practice.cmd "C:\Builds\DeathWish\deathwish-client.exe"`처럼 경로를 전달할 수 있습니다. Bob이 보이는 메인 화면에서 **매치 시작**을 누르면 `127.0.0.1:17781`의 Atrium 2번 방에 입장합니다.
+Windows에서는 두 저장소를 나란히 두고 서버 저장소 루트에서 `.\start-ffa-practice.cmd`를 실행합니다. 기본 플레이어가 없으면 런처가 `deathwish-client`에서 빌드합니다. 프로젝트를 에디터로 열어 두었거나 클라이언트를 수정했다면 **Tools → DeathWish → Build Windows Practice Client**로 새로 빌드합니다. 다른 위치의 빌드는 `.\start-ffa-practice.cmd "C:\Builds\DeathWish\deathwish-client.exe"`처럼 경로를 전달할 수 있습니다. Bob이 보이는 메인 화면에서 **매치 시작**에서 캐릭터를 선택하고 입장을 확정하면 `127.0.0.1:17781`의 Atrium 2번 방에 입장합니다.
 
-에디터에서 테스트하려면 서버 저장소의 `docs/BotPractice.md`에 따라 봇 서버를 단독으로 실행하고 [MainMenu](../Assets/DeathWishMovement/Scenes/MainMenu.unity)에서 **Play**를 누릅니다. **옵션**에서 주소 `127.0.0.1`과 포트 `17781`을 적용한 후 **매치 시작**을 누릅니다. 일반 매치를 다시 테스트할 때는 일반 서버의 포트를 복원합니다.
+에디터에서 테스트하려면 서버 저장소의 `docs/BotPractice.md`에 따라 봇 서버를 단독으로 실행하고 [MainMenu](../Assets/DeathWish/Scenes/MainMenu.unity)에서 **Play**를 누릅니다. **옵션**에서 주소 `127.0.0.1`과 포트 `17781`을 적용한 후 **매치 시작**에서 캐릭터를 고른 뒤 **선택 확정 · 입장**을 누릅니다. 일반 매치를 다시 테스트할 때는 일반 서버의 포트를 복원합니다.
 
 1. Atrium에서 WASD로 이동하고 마우스로 조준한 뒤 좌클릭으로 사격합니다. 혼자 입장하면 서버의 연습 로그에 `bots=9 players=10`이 표시됩니다.
 2. 전투 HUD에서 본인의 K/D/A를 확인합니다. 봇을 처치하면 K가 1 올라갑니다. 피해를 준 뒤 5초 안에 다른 참가자가 그 봇을 처치하면 A가 1 올라갑니다. 죽으면 D가 1 올라가고, 5초 뒤 부활해도 점수는 유지됩니다.
-3. **Esc → 메인 화면으로**를 선택한 후 다시 **매치 시작**을 누르면 새 세션의 K/D/A는 0에서 시작합니다. Windows 호스트 창을 닫으면 봇전 서버가 종료됩니다.
+3. **Esc → 메인 화면으로**를 선택한 후 다시 **매치 시작**에서 캐릭터를 선택하고 입장을 확정하면 새 세션의 K/D/A는 0에서 시작합니다. Windows 호스트 창을 닫으면 봇전 서버가 종료됩니다.
 
 ## 실행 환경
 
@@ -20,7 +24,7 @@ Windows에서는 두 저장소를 나란히 두고 서버 저장소 루트에서
 
 ## 어깨 시점과 맵 확인
 
-**매치 시작** 후 전투 HUD와 조준선이 나타나면 게임 창에서 바로 조작합니다. 기본 오른쪽 어깨 시점에서는 캐릭터가 화면 왼쪽에 보입니다. V로 어깨를 바꾼 뒤 같은 목표물을 좌클릭해 양쪽 시점에서 명중 결과를 확인합니다.
+**선택 확정 · 입장** 후 전투 HUD와 조준선이 나타나면 게임 창에서 바로 조작합니다. 기본 오른쪽 어깨 시점에서는 캐릭터가 화면 왼쪽에 보입니다. V로 어깨를 바꾼 뒤 같은 목표물을 좌클릭해 양쪽 시점에서 명중 결과를 확인합니다.
 
 PhysicsLab에서 경사로 양옆, 발판 바깥과 구멍 둘레, 바닥과 벽의 경계를 따라 검정·노랑 사선이 이어지는지 확인합니다. 일반 방에서는 바닥 외곽을 확인합니다.
 
@@ -81,7 +85,7 @@ Unity 클라이언트 두 개를 같은 방에 연결합니다. 한쪽에서 탁
    /wasd
    ```
 
-3. Unity에서 **매치 시작**을 누릅니다. 새 일반 서버에서는 자리가 남은 1번 방에 합류합니다. MockClient의 플레이어 수가 2로 늘고 W를 누르면 Unity에서도 상대가 이동하는지 확인합니다. 에디터에서는 Scene 뷰의 **Gizmos**를 켜서 `PLAYER` 표식을 볼 수 있습니다.
+3. Unity에서 **매치 시작**에서 캐릭터를 고른 뒤 **선택 확정 · 입장**을 누릅니다. 새 일반 서버에서는 자리가 남은 1번 방에 합류합니다. MockClient의 플레이어 수가 2로 늘고 W를 누르면 Unity에서도 상대가 이동하는지 확인합니다. 에디터에서는 Scene 뷰의 **Gizmos**를 켜서 `PLAYER` 표식을 볼 수 있습니다.
 4. Unity Game 뷰에서 다음 항목을 확인합니다.
 
    | 입력 | 기대 결과 |
@@ -114,7 +118,7 @@ Unity 클라이언트 두 개를 같은 방에 연결합니다. 한쪽에서 탁
    ```
 
 3. `Connected.`가 표시되면 실행 중인 MockClient에 `/join 1`를 입력하고, `World ready`가 표시된 뒤 `/wasd`를 입력합니다.
-4. Unity의 `MainMenu`에서 **Play → 매치 시작**을 누릅니다. 같은 방의 MockClient에 플레이어 수가 2로 표시됩니다. 터미널에서 W/A/S/D를 눌러 Unity에서 상대의 이동을 확인합니다.
+4. Unity의 `MainMenu`에서 **Play → 매치 시작**에서 캐릭터를 고르고 입장을 확정합니다. 같은 방의 MockClient에 플레이어 수가 2로 표시됩니다. 터미널에서 W/A/S/D를 눌러 Unity에서 상대의 이동을 확인합니다.
 5. Linux 터미널의 `/wasd`에서는 W/A/S/D 입력으로 이동하며, 마지막 키 입력 후 약 250ms가 지나면 정지합니다. 키를 계속 누르면 터미널의 키 반복으로 이동합니다. **Space**로 즉시 정지하고, **Esc**로 정지한 뒤 명령 모드로 돌아갑니다. 종료할 때는 `/quit`을 입력하고 서버 터미널에서 `Ctrl+C`를 누릅니다.
 
 Linux 터미널은 키를 놓은 시점을 전달하지 않으므로 이동 정지에 지연이 있고, 키 반복이 시작될 때 잠시 멈출 수 있습니다. `/wasd`는 입력과 출력이 리다이렉트되지 않은 대화형 터미널에서 사용합니다. 대안인 `/move 1 0`은 한 번의 입력만 전송하며 새 입력이 없으면 만료됩니다.
@@ -134,7 +138,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\integrations\Unity\Install
 | 증상 | 확인할 항목 |
 | --- | --- |
 | 연결 거부 또는 시간 초과 | 메인 **옵션**의 주소·포트와 서버의 `Listening on` 로그를 대조합니다. 다른 PC에서 접속한다면 서버가 수신 중인 LAN 주소를 사용합니다. |
-| 시작 시 Bob과 메인 메뉴가 보이지 않음 | 에디터에서 [MainMenu](../Assets/DeathWishMovement/Scenes/MainMenu.unity)를 열고 Play합니다. Windows 빌드는 Build Profiles에서 `MainMenu`가 첫 번째, `SyncTestScene`이 두 번째인지 확인한 뒤 다시 빌드합니다. |
+| 시작 시 Bob과 메인 메뉴가 보이지 않음 | 에디터에서 [MainMenu](../Assets/DeathWish/Scenes/MainMenu.unity)를 열고 Play합니다. Windows 빌드는 Build Profiles에서 `MainMenu`가 첫 번째, `SyncTestScene`이 두 번째인지 확인한 뒤 다시 빌드합니다. |
 | 모든 방이 가득 찼다는 안내 | 다른 플레이어가 나간 뒤 메인 화면에서 **매치 시작**을 다시 누릅니다. |
 | 로그에 `[Head]`·`[Body]`가 찍히지만 조준선 X와 틱이 모두 빠짐 | 에디터 Play를 중지하고 **Assets → Refresh**로 갱신한 후 메인 메뉴에서 다시 입장합니다. |
 | 접속했지만 조작되지 않음 | 메뉴가 열렸다면 **계속하기**를 누르고 Game 뷰에 포커스를 줍니다. Active Input Handling은 **Input Manager (Old)** 또는 **Both**여야 합니다. |
@@ -168,7 +172,7 @@ Inspector의 **Show Position Gizmos**는 기본으로 켜져 있습니다. 자�
 
 매치에 입장해 체력과 조준선, 본인의 처치·사망·어시스트 표시를 확인합니다. Esc로 메뉴를 열고 **계속하기**를 누르면 같은 매치로 돌아옵니다.
 
-`Assets/DeathWishMovement/HUD/CombatHUD.prefab`에서 패널·숫자·고리를 편집할 수 있습니다. `CombatHud`는 로컬 플레이어의 체력과 점수 변경을 구독합니다. 체력이 25/100이면 게이지가 ¼만큼 차고 주황색으로 표시됩니다.
+`Assets/DeathWish/HUD/CombatHUD.prefab`에서 패널·숫자·고리를 편집할 수 있습니다. `CombatHud`는 로컬 플레이어의 체력과 점수 변경을 구독합니다. 체력이 25/100이면 게이지가 ¼만큼 차고 주황색으로 표시됩니다.
 
 ## 발사음, 발소리, 피격 방향
 
@@ -176,3 +180,36 @@ Inspector의 **Show Position Gizmos**는 기본으로 켜져 있습니다. 자�
 2. B가 오른쪽에서 맞으면 크로스헤어 오른쪽의 붉은 호를 확인합니다. 표시가 사라지기 전에 오른쪽으로 90도 돌아 공격 방향을 바라보면 호는 크로스헤어 위쪽으로 이동합니다.
 3. 체력 100, 75, 50, 25에서 같은 배경을 봅니다. 체력이 줄수록 화면 가장자리에 붉은 음영과 혈관이 뚜렷해지고 중앙은 비어 있어야 합니다. 부활하면 붉은 효과와 이전 피격 표시가 사라집니다.
 4. 두 캐릭터로 걷기, 달리기, 앉은 이동을 번갈아 해 봅니다. 이동 중 발을 디딜 때 소리가 나며, 앉은 발소리는 작고 멀리 있는 상대의 발소리는 거리와 방향에 따라 달라집니다.
+
+## 전투 스킬 HUD
+
+매치에서 Q 슬롯은 숨겨집니다. 피격 후 Q를 눌러도 회복, 방벽, 강화 대시가 발동하지 않는지 확인합니다. Left Alt 기본 대시는 계속 사용할 수 있습니다.
+
+## Canvas에서 메뉴와 HUD 편집
+
+- Project 창에서 `Assets/DeathWish/HUD/MatchMenuCanvas.prefab`을 엽니다. Title, CharacterSelect, Joining, Pause, Options가 각각 하나의 페이지입니다. 숨은 페이지는 Prefab Mode에서 잠시 활성화해 편집할 수 있습니다. 기본 활성 페이지는 Title입니다.
+- 캐릭터 선택 버튼의 위치와 크기는 CharacterSelect → Selection panel에서 조정합니다. 이름은 CharacterAppearances.asset에서 가져오며, MatchMenu 컴포넌트의 Choices에서 캐릭터 ID와 버튼을 연결합니다. 버튼 동작은 Inspector의 On Click에서 확인할 수 있습니다.
+- 체력, 점수, Q 슬롯은 `HUD/CombatHUD.prefab`에서 편집합니다. 명중 표시와 피격 방향은 `Resources/CombatFeedback.prefab`에서 편집합니다. 두 프리팹 모두 SyncTestScene의 AimHUD에 배치되어 있습니다.
+- Play에서 캐릭터를 선택하고 뒤로 돌아간 뒤 옵션을 열어 음량과 시점을 변경합니다. 매치에서는 Esc를 눌러 일시정지와 재개를 확인합니다. 화면을 바꿀 때 Hierarchy의 기존 페이지가 켜지고 꺼지는지 확인합니다.
+
+## 3대3 팀 데스매치
+
+MainMenu에서 **3대3 팀 데스매치 → 캐릭터 선택 → 확인**으로 입장한다. 서버와 Unity가 같은 빌드의 프로토콜과 Atrium 지도를 사용해야 한다. 여섯 번째 입장 후 3초 카운트다운을 확인한다. 양 팀 HUD의 남은 시간과 점수, 아군·적군 이름표, 5분 종료 후 승패와 메인 화면 복귀를 비교한다.
+
+로컬에서 직접 플레이할 때는 서버 저장소에서 아래 명령으로 서버를 시작한다. 기본 Unity 접속 설정은 `127.0.0.1:17779`다. 같은 LAN의 다른 PC에서 참가하려면 아래 명령의 루프백 주소를 서버 PC의 LAN 주소로 바꿔 실행한다. 참가할 클라이언트도 프로젝트의 `ServerConnectionSettings.asset`에 그 주소와 포트를 지정한 뒤 빌드한다.
+
+```powershell
+dotnet run -c Release --project src/DeathWish.Server -- 127.0.0.1 17779
+```
+
+Windows 플레이어는 Unity의 **Tools → DeathWish → Build 3v3 Playtest Player**로 빌드한다. 별도 인자 없이 실행하면 직접 조작할 수 있다. 플레이어 두 개를 같은 서버에 먼저 접속시키면 블루와 레드가 한 명씩 배정된다. 서버 저장소에서 아래 명령으로 남은 네 자리에 이동·사격하는 MockClient를 접속시킨다. 포트는 실행한 서버에 맞춘다.
+
+```powershell
+dotnet run -c Release --project tests/DeathWish.ConnectionTests -- --team-fill 127.0.0.1 17779
+```
+
+양쪽 Windows 플레이어까지 자동으로 진행하려면 팀전 전용 빌드 후 서버 저장소에서 아래 명령을 실행한다. 테스트가 전용 서버와 네 MockClient를 띄우고, 두 플레이어가 메뉴에서 팀전을 선택해 승패를 확인하고 복귀할 때까지 기다린다. 서버 저장소의 `test-results/team-playtest/<실행 ID>`에서 각 플레이어의 HUD·결과 PNG와 로그를 확인할 수 있다.
+
+```powershell
+dotnet run -c Release --project tests/DeathWish.ConnectionTests -- --team-hybrid .local/team-3v3-client/deathwish-client.exe
+```

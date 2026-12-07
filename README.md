@@ -21,8 +21,8 @@ DeathWish 게임 서버에 접속해 방 입장, 3인칭 이동, 점프와 레�
    dotnet run --project src/DeathWish.Server -- 127.0.0.1 17779
    ```
 
-2. Unity Hub에서 클라이언트 프로젝트를 **6000.3.11f1**로 열고 [MainMenu](Assets/DeathWishMovement/Scenes/MainMenu.unity)에서 **Play**를 누릅니다. Windows 빌드에는 `MainMenu`, `SyncTestScene` 순서로 두 씬을 포함합니다.
-3. Bob이 보이는 메인 화면에서 **매치 시작**을 누릅니다. 기본 접속 주소는 `127.0.0.1:17779`입니다. 다른 서버를 쓰면 먼저 **옵션**에서 서버 주소와 포트를 바꾸고 **적용**을 누릅니다. 서버가 빈자리가 있는 방에 배정하면 바로 이동하고 사격할 수 있습니다.
+2. Unity Hub에서 클라이언트 프로젝트를 **6000.3.11f1**로 열고 [MainMenu](Assets/DeathWish/Scenes/MainMenu.unity)에서 **Play**를 누릅니다. Windows 빌드에는 `MainMenu`, `SyncTestScene` 순서로 두 씬을 포함합니다.
+3. Bob이 보이는 메인 화면에서 **매치 시작**에서 캐릭터를 고른 뒤 **선택 확정 · 입장**을 누릅니다. 기본 접속 주소는 `127.0.0.1:17779`입니다. 다른 서버를 쓰면 먼저 **옵션**에서 서버 주소와 포트를 바꾸고 **적용**을 누릅니다. 서버가 빈자리가 있는 방에 배정하면 바로 이동하고 사격할 수 있습니다.
 
 | 조작 | 확인할 결과 |
 | --- | --- |
@@ -30,7 +30,6 @@ DeathWish 게임 서버에 접속해 방 입장, 3인칭 이동, 점프와 레�
 | 왼쪽 Shift + WASD | 키를 누르는 동안 해당 방향으로 달리기 |
 | 왼쪽 Ctrl | 누르고 있으면 앉기. WASD로 앉아서 이동하며 머리 위 공간이 확보되면 키를 뗐을 때 일어남 |
 | 왼쪽 Alt | 이동 방향으로 한 번 대시. 정지 상태에서는 바라보는 방향으로 대시 |
-| Q | 누른 순간 카메라가 바라보는 수평 방향으로 방벽 소환 |
 | C | 1인칭 ↔ 3인칭 전환. 선택한 시점 저장 |
 | V | 3인칭에서 좌우 어깨 전환. 기본 오른쪽 어깨 시점에서는 캐릭터가 화면 왼쪽에 보입니다. |
 | Space | 지면에서 점프 |
@@ -42,8 +41,13 @@ DeathWish 게임 서버에 접속해 방 입장, 3인칭 이동, 점프와 레�
 
 | 경로 | 역할 |
 | --- | --- |
-| [Assets/DeathWishMovement](Assets/DeathWishMovement) | 씬, 입력·화면 갱신을 담당하는 `SyncTestClient.cs`, 통신·프로토콜 DLL |
-| [Resources](Assets/DeathWishMovement/Resources) | PhysicsLab 지형 데이터와 화면 표시용 셰이더 |
+| [Scenes](Assets/DeathWish/Scenes) | 시작 화면 `MainMenu`와 매치 화면 `SyncTestScene` |
+| [Scripts](Assets/DeathWish/Scripts) | `Match`는 접속·입력·시점, `Characters`는 Bob과 무기 자세, `Combat`은 사격·방벽·소리, `Rendering`은 후처리 |
+| [Scripts/UI](Assets/DeathWish/Scripts/UI) · [HUD](Assets/DeathWish/HUD) | 메뉴 코드는 `UI/Menu`, HUD 코드는 `UI/HUD`. HUD 프리팹과 스프라이트는 `HUD`에서 편집 |
+| [Animation/Resources](Assets/DeathWish/Animation/Resources) | Bob의 대기·이동 클립 34개와 조준 포즈 |
+| [Resources](Assets/DeathWish/Resources) | 맵, 캐릭터·무기 모델, 재질·셰이더, 전투 사운드 |
+| [Plugins](Assets/DeathWish/Plugins) | 서버 설치기가 갱신하는 네트워크·프로토콜 DLL |
+| [Editor](Assets/Editor) · [Samples/Legacy](Samples/Legacy) | Unity 빌드·리플레이 도구와 이전 접속·이동 테스트 소스 |
 | [Packages](Packages) · [ProjectSettings](ProjectSettings) | uGUI 의존성, 에디터 버전, 입력 및 빌드 설정 |
 | [테스트 가이드](docs/Testing.md) | MockClient와 동시 접속, 점프·레이캐스트 확인, DLL 갱신과 문제 해결 |
 | [개발 규칙](AGENTS.md) · [개발 기록](docs/devlog/README.md) | 씬·연동 파일 변경 규칙과 날짜별 작업 내역 |
