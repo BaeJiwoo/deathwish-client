@@ -23,6 +23,7 @@ namespace DeathWish.Client
         [SerializeField] private Image _skillFill;
         private SkillHudState _displayedSkill;
         private Font _skillFont;
+        [SerializeField] private Text _overview;
         [SerializeField] private Text _teamScore;
         [SerializeField] private Text[] _teamLabels;
         private TeamMatchState _shownMatch;
@@ -30,6 +31,15 @@ namespace DeathWish.Client
 
         private void LateUpdate()
         {
+            if (_overview != null)
+            {
+                bool show = _client != null && _client.IsMatchReady && Input.GetKey(KeyCode.Tab);
+                _overview.transform.parent.gameObject.SetActive(show);
+                if (show)
+                {
+                    _overview.text = _client.GetMatchOverview();
+                }
+            }
             TeamMatchState state = _client != null ? _client.TeamMatch : null;
             bool playing = state?.Phase == MatchPhase.Playing;
             if (_teamScore == null || _teamLabels == null)
@@ -40,7 +50,7 @@ namespace DeathWish.Client
             if (changed)
             {
                 _shownMatch = state;
-                _teamScore.gameObject.SetActive(playing);
+                _teamScore.transform.parent.gameObject.SetActive(playing);
                 if (playing)
                 {
                     int remaining = Mathf.Max(0, Mathf.CeilToInt((state.DeadlineMicroseconds - state.NowMicroseconds) / 1_000_000f));
@@ -54,17 +64,17 @@ namespace DeathWish.Client
                 bool visible = playing && _client.TryGetTeamLabel(state.Slots[i], out point);
                 if (visible)
                 {
-                    if (changed || !label.gameObject.activeSelf)
+                    if (changed || !label.transform.parent.gameObject.activeSelf)
                     {
                         bool ally = state.TeamOf(state.Slots[i]) == _client.LocalTeam;
                         label.color = ally ? MenuLayout.Cyan : new Color32(255, 130, 130, 255);
                         label.text = (ally ? "ALLY  " : "ENEMY  ") + state.Slots[i];
                     }
-                    label.rectTransform.position = new Vector3(point.x, point.y, 0);
+                    label.transform.parent.position = new Vector3(point.x, point.y, 0);
                 }
-                if (label.gameObject.activeSelf != visible)
+                if (label.transform.parent.gameObject.activeSelf != visible)
                 {
-                    label.gameObject.SetActive(visible);
+                    label.transform.parent.gameObject.SetActive(visible);
                 }
             }
         }
@@ -152,7 +162,7 @@ namespace DeathWish.Client
             }
         }
 
-        private void OnHealthChanged(byte health)
+        private void OnHealthChanged(ushort health)
         {
             SetHealth(health, _client.LocalMaxHealth);
         }

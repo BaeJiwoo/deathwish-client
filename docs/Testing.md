@@ -213,3 +213,7 @@ dotnet run -c Release --project tests/DeathWish.ConnectionTests -- --team-fill 1
 ```powershell
 dotnet run -c Release --project tests/DeathWish.ConnectionTests -- --team-hybrid .local/team-3v3-client/deathwish-client.exe
 ```
+
+## HUD 패널과 Tab 현황판
+
+최신 서버를 다시 실행하고 같은 프로토콜 DLL을 사용하는 Unity 클라이언트로 접속한다. Bob 300, Ember 240, Jade 270 HP로 시작하는지 확인한다. 경기 중 Tab을 누르면 팀 점수·시간·참가자·체력·자신의 K/D/A를 표시하는 중앙 패널이 열리고, 키를 놓으면 닫힌다. 팀 점수와 시계 및 머리 위 이름표는 각각 배경 패널 안에 표시된다. 패널은 CombatHUD.prefab에서 미리 편집할 수 있다. 체력 확장 이전의 Windows 플레이어는 다시 빌드해야 한다.

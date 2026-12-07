@@ -8,7 +8,7 @@ namespace DeathWish.Client
     internal sealed class ServerAnimationTimeline
     {
         private const int MAX_FRAMES = 32;
-        private const double RENDER_DELAY_SECONDS = 0.1;
+        private const double RENDER_DELAY_SECONDS = 0.15;
         private const double MAX_FRAME_GAP_SECONDS = 1;
         private const double MICROSECONDS_PER_SECOND = 1_000_000;
 
